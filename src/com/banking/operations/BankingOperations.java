@@ -6,6 +6,7 @@ import com.banking.BankOperations;
 import com.banking.database.DBConnection;
 import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.InvalidAccountException;
+import com.banking.exception.InvalidAmountException;
 import com.banking.model.Account;
 import com.banking.model.CheckingAccount;
 import com.banking.model.Customer;
@@ -106,21 +107,31 @@ public class BankingOperations implements BankOperations {
 	}
 
 	@Override
-	public double withdraw(long accountNum, double amt) throws InvalidAccountException {
-		// TODO Auto-generated method stub
-		return 0;
+	public void withdraw(long accountNum, double amt) {
+		try {
+			Account targetAccount = dbc.getAccountFromNum(accountNum);
+			double pendingBalance = targetAccount.getBalance() - amt;
+			dbc.withdrawFromAccount(accountNum, pendingBalance, amt);
+			targetAccount.withdraw(amt);
+		} catch (InvalidAmountException e) {
+			System.err.println(e.getMessage());
+		} catch (InvalidAccountException e) {
+			System.err.println(e.getMessage());
+		}
 	}
 
 	@Override
-	public double deposit(long accountNum, double amt) throws InvalidAccountException {
-		// TODO Auto-generated method stub
-		return 0;
-	}
-
-	@Override
-	public double getBalance(long accountNum) throws InvalidAccountException {
-		// TODO Auto-generated method stub
-		return 0;
+	public void deposit(long accountNum, double amt) {
+		try {
+			Account targetAccount = dbc.getAccountFromNum(accountNum);
+			double pendingBalance = targetAccount.getBalance() + amt;
+			dbc.depositIntoAccount(accountNum, pendingBalance, amt);
+			targetAccount.deposit(amt);
+		} catch (InvalidAmountException e) {
+			System.err.println(e.getMessage());
+		} catch (InvalidAccountException e) {
+			System.err.println(e.getMessage());
+		}
 	}
 
 	@Override

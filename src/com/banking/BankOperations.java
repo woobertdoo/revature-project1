@@ -11,11 +11,9 @@ public interface BankOperations {
 
 	public void viewAccountDetails(long accountNum) throws InvalidAccountException;
 
-	public double withdraw(long accountNum, double amt) throws InvalidAccountException;
+	public void withdraw(long accountNum, double amt) throws InvalidAccountException;
 
-	public double deposit(long accountNum, double amt) throws InvalidAccountException;
-
-	public double getBalance(long accountNum) throws InvalidAccountException;
+	public void deposit(long accountNum, double amt) throws InvalidAccountException;
 
 	public double[] transfer(long senderAccountNum, long receiverAccountNum, double amt) throws InvalidAccountException;
 }

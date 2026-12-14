@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.banking.database.DBConnection;
-import com.banking.exception.InvalidAccountException;
 import com.banking.model.Customer;
 import com.banking.operations.BankingOperations;
 import com.banking.utility.InputUtility;
@@ -24,47 +23,43 @@ public class Main {
 			int choice = getMenuChoice(9);
 
 			switch (choice) {
-			case 1:
+			case 1: // CREATE CUSTOMER
 				bo.createCustomer();
+				InputUtility.waitForLine();
 				break;
-			case 2:
+			case 2: // CREATE ACCOUNT
 				bo.createAccount();
+				InputUtility.waitForLine();
 				break;
-			case 3:
+			case 3: // VIEW CUSTOMER
 				System.out.println("Enter customer id: ");
 				bo.viewCustomerDetails(InputUtility.getAccountOrCustomerNumber());
 				InputUtility.waitForLine();
 				break;
-			case 4:
+			case 4: // VIEW ACCOUNT
 				System.out.println("Enter account number: ");
 				bo.viewAccountDetails(InputUtility.getAccountOrCustomerNumber());
 				InputUtility.waitForLine();
 				break;
-			case 5:
-				try {
-					long accountNum = 1L;
-					double amt = 1.0;
-					bo.deposit(accountNum, amt);
-				} catch (InvalidAccountException e) {
-					e.printStackTrace();
-				}
+			case 5: // DEPOSIT
+				System.out.println("Enter account number: ");
+				long account = InputUtility.getAccountOrCustomerNumber();
+				System.out.println("Enter amount to deposit: ");
+				double amount = InputUtility.getAmount();
+				System.out.println("Account: " + account + " | Amount: $" + amount);
+				bo.deposit(account, amount);
 				break;
-			case 6:
-				try {
-					long accountNum = 1L;
-					double amt = 1.0;
-					bo.withdraw(accountNum, amt);
-				} catch (InvalidAccountException e) {
-					e.printStackTrace();
-				}
+			case 6: // WITHDRAWL
+				System.out.println("Enter account number: ");
+				account = InputUtility.getAccountOrCustomerNumber();
+				System.out.println("Enter amount to withdraw: ");
+				amount = InputUtility.getAmount();
+				System.out.println("Account: " + account + " | Amount: $" + amount);
+				bo.withdraw(account, amount);
 				break;
-			case 7:
-				try {
-					long accountNum = 1L;
-					bo.getBalance(accountNum);
-				} catch (InvalidAccountException e) {
-					e.printStackTrace();
-				}
+			case 7: // TRANSFER
+				System.out.println("Enter sending account number: ");
+				long sendingAccount = InputUtility.getAccountOrCustomerNumber();
 				break;
 			case 9:
 				System.out.println("Thank you for using our services.");
@@ -84,7 +79,7 @@ public class Main {
 		}
 
 		InputUtility.closeInput();
-
+		bo.exit();
 	}
 
 	static void printMenu() {

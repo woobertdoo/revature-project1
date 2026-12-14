@@ -1,14 +1,17 @@
 package com.banking.model;
 
+import java.time.LocalDate;
+
 import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.InvalidAmountException;
-import com.banking.utility.AccountNumberGenerator;
+import com.banking.utility.NumberGenerator;
 
 public class Account {
 	protected String accountType;
 	protected double balance;
 	protected long accountNumber;
 	protected long ownerId;
+	protected LocalDate createdDate;
 
 	public Account() {
 	}
@@ -17,7 +20,8 @@ public class Account {
 		this.setAccountType(accountType);
 		this.ownerId = ownerId;
 		this.balance = 0.0D;
-		this.accountNumber = AccountNumberGenerator.generateAccountNumber();
+		this.accountNumber = NumberGenerator.generateAccountNumber();
+		this.createdDate = LocalDate.now();
 	}
 
 	public double getBalance() {
@@ -49,11 +53,19 @@ public class Account {
 	}
 
 	public void setAccountType(String type) {
-		if (type != "Checking" && type != "Savings") {
+		if (!type.equals("CHECKING") && !type.equals("SAVINGS")) {
 			System.err.println("Error: Invalid account type");
 			return;
 		}
 		this.accountType = type;
+	}
+
+	public LocalDate getCreatedDate() {
+		return this.createdDate;
+	}
+
+	public void setCreatedDate(LocalDate date) {
+		this.createdDate = date;
 	}
 
 	public void deposit(double amount) throws InvalidAmountException {

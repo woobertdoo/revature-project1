@@ -6,13 +6,24 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.banking.exception.InvalidAccountException;
 import com.banking.model.Account;
 import com.banking.model.Customer;
+import com.banking.model.Transaction;
+import com.banking.utility.NumberGenerator;
 
 public class DBConnection {
+
+	public DBConnection() {
+		this.setStartingKeys();
+	}
+
 	public Connection getConnection() {
 		String dbUrl = "jdbc:mysql://localhost:3306/banking_database?useSSL=false";
 		String dbUsername = "woobertdoo";
@@ -33,6 +44,34 @@ public class DBConnection {
 		}
 
 		return null;
+	}
+
+	// Get the current highest account number, transaction id, and customer id to
+	// set the account number generator
+	// In case of system shutdown
+	public void setStartingKeys() {
+		String getCustomerKey = "SELECT customer_id FROM customers ORDER BY customer_id DESC LIMIT 1";
+		String getAccountKey = "SELECT account_number FROM accounts ORDER BY account_number DESC LIMIT 1";
+		String getTransactionKey = "SELECT transaction_id FROM transactions ORDER BY transaction_id DESC LIMIT 1";
+
+		try (Connection conn = getConnection(); Statement statement = conn.createStatement();) {
+			try (ResultSet res = statement.executeQuery(getCustomerKey);) {
+				if (res.next())
+					NumberGenerator.setStartingCustomerNum(res.getLong("customer_id") + 1);
+			}
+
+			try (ResultSet res = statement.executeQuery(getAccountKey)) {
+				if (res.next())
+					NumberGenerator.setStartingAccountNum(res.getLong("account_number") + 1);
+			}
+			try (ResultSet res = statement.executeQuery(getTransactionKey)) {
+				if (res.next())
+					NumberGenerator.setStartingTransactionNum(res.getLong("transaction_id") + 1);
+			}
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 
 	public void insertCustomer(Customer customer) {
@@ -88,9 +127,14 @@ public class DBConnection {
 			try (ResultSet res = statement.executeQuery()) {
 				if (res.next()) {
 					acc.setAccountNumber(accountNum);
-					acc.setAccountType(res.getString("account_type"));
+					String accType = (res.getString("account_type"));
+					acc.setAccountType(accType);
 					acc.setBalance(res.getDouble("balance"));
 					acc.setOwnerId(res.getLong("customer_id"));
+					acc.setCreatedDate(
+							res.getDate("created_date")
+									.toLocalDate());
+					System.out.println(accType);
 					return acc;
 				} else {
 					throw new InvalidAccountException("Error: Could not find account number " + accountNum);
@@ -125,5 +169,186 @@ public class DBConnection {
 		}
 
 		return null;
+	}
+
+	public void withdrawFromAccount(long accountNum, double newBalance, double withdrawAmt) {
+		Connection conn = getConnection();
+		try {
+			conn.setAutoCommit(false);
+			if (!updateAccountBalance(accountNum, newBalance, conn)) {
+				System.err.println("Error making deposit. No funds have been transferred");
+				conn.rollback();
+				return;
+			}
+			Transaction trans = new Transaction();
+			trans.setAccountNum(accountNum);
+			trans.setTransactionAmount(withdrawAmt);
+			trans.setTransactionDirection("OUT");
+			trans.setTransactionType("WITHDRAWL");
+			if (trans.getTransactionType() == null || trans.getTransactionDirection() == null) {
+				System.err.println("Error Creating Transaction. No funds have been transferred.");
+				conn.rollback();
+				return;
+			}
+			if (!insertTransaction(trans, conn)) {
+				System.err.println("Error creating transaction. No funds have been transferred.");
+				conn.rollback();
+				return;
+			}
+			conn.commit();
+			System.out.println(
+					String.format("Withdrawl completed. $%.2f withdrawn. New balance: $%.2f", withdrawAmt, newBalance));
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			System.err.println(e.getMessage());
+		}
+	}
+
+	public void depositIntoAccount(long accountNum, double newBalance, double depositAmt) {
+		Connection conn = getConnection();
+		try {
+			conn.setAutoCommit(false);
+			if (!updateAccountBalance(accountNum, newBalance, conn)) {
+				System.err.println("Error making deposit. No funds have been transferred");
+				conn.rollback();
+				return;
+			}
+			Transaction trans = new Transaction();
+			trans.setAccountNum(accountNum);
+			trans.setTransactionAmount(depositAmt);
+			trans.setTransactionDirection("IN");
+			trans.setTransactionType("DEPOSIT");
+			if (trans.getTransactionType() == null || trans.getTransactionDirection() == null) {
+				System.err.println("Error Creating Transaction. No funds have been transferred.");
+				conn.rollback();
+				return;
+			}
+			if (!insertTransaction(trans, conn)) {
+				System.err.println("Error creating transaction. No funds have been transferred.");
+				conn.rollback();
+				return;
+			}
+			conn.commit();
+			System.out.println(
+					String.format("Deposit completed. $%.2f deposited. New balance: $%.2f", depositAmt, newBalance));
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			System.err.println(e.getMessage());
+		}
+	}
+
+	public void transferBetweenAccounts(Account sendingAccount, Account receivingAccount, double transferAmount) {
+		Connection conn = getConnection();
+		double senderNewBalance = sendingAccount.getBalance() - transferAmount;
+		double receiverNewBalance = receivingAccount.getBalance() + transferAmount;
+		try {
+			conn.setAutoCommit(false);
+			if (!updateAccountBalance(receivingAccount.getAccountNumber(), receiverNewBalance, conn)) {
+				System.err.println("Error making deposit. No funds have been transferred");
+				conn.rollback();
+				return;
+			}
+			Transaction receiverTrans = new Transaction();
+			String transactionRef = receiverTrans.getTransactionRef()
+					.toString();
+			receiverTrans.setAccountNum(receivingAccount.getAccountNumber());
+			receiverTrans.setTransactionAmount(transferAmount);
+			receiverTrans.setTransactionDirection("IN");
+			receiverTrans.setTransactionType("TRANSFER");
+			if (receiverTrans.getTransactionType() == null || receiverTrans.getTransactionDirection() == null) {
+				System.err.println("Error Creating Transaction. No funds have been transferred.");
+				conn.rollback();
+				return;
+			}
+			if (!insertTransaction(receiverTrans, conn)) {
+				System.err.println("Error creating transaction. No funds have been transferred.");
+				conn.rollback();
+				return;
+			}
+			if (!updateAccountBalance(sendingAccount.getAccountNumber(), senderNewBalance, conn)) {
+				System.err.println("Error making deposit. No funds have been transferred");
+				conn.rollback();
+				return;
+			}
+			Transaction senderTrans = new Transaction();
+			senderTrans.setTransactionRef(transactionRef);
+			senderTrans.setAccountNum(receivingAccount.getAccountNumber());
+			senderTrans.setTransactionAmount(transferAmount);
+			senderTrans.setTransactionDirection("OUT");
+			senderTrans.setTransactionType("TRANSFER");
+			if (senderTrans.getTransactionType() == null || senderTrans.getTransactionDirection() == null) {
+				System.err.println("Error Creating Transaction. No funds have been transferred.");
+				conn.rollback();
+				return;
+			}
+			if (!insertTransaction(receiverTrans, conn)) {
+				System.err.println("Error creating transaction. No funds have been transferred.");
+				conn.rollback();
+				return;
+			}
+			conn.commit();
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			System.err.println(e.getMessage());
+		}
+	}
+
+	// Returns true if the update was successful
+	public boolean updateAccountBalance(long accountNum, double newBalance, Connection conn) {
+		String sql = "UPDATE accounts SET balance=? WHERE account_number=?";
+		try (PreparedStatement statement = conn.prepareStatement(sql)) {
+			statement.setDouble(1, newBalance);
+			statement.setLong(2, accountNum);
+
+			int rowsAffected = statement.executeUpdate();
+			if (rowsAffected != 1) {
+				System.err.println("Wrong number of rows updated");
+				return false;
+			} else {
+				System.out.println("Account updated");
+				return true;
+			}
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			System.err.println(e.getMessage());
+			return false;
+		}
+	}
+
+	public boolean insertTransaction(Transaction transaction, Connection conn) {
+		String sql = "INSERT INTO transactions "
+				+ "(transaction_id, account_number, transaction_type, transaction_direction, amount, transaction_ref, transaction_time)"
+				+ "VALUES (?, ?, ?, ?, ?, ?, ?)";
+		try (PreparedStatement statement = conn.prepareStatement(sql)) {
+			statement.setLong(1, transaction.getTransactionID());
+			statement.setLong(2, transaction.getAccountNum());
+			statement.setString(3, transaction.getTransactionType());
+			statement.setString(4, transaction.getTransactionDirection());
+			statement.setDouble(5, transaction.getTransactionAmount());
+			String transactionRefString = transaction.getTransactionRef()
+					.toString();
+			statement.setString(6, transactionRefString);
+			statement.setTimestamp(7, Timestamp.valueOf(transaction.getTransactionTime()));
+
+			int rowsAffected = statement.executeUpdate();
+			if (rowsAffected != 1) {
+				System.err.println("Incorrect number of rows updated");
+				return false;
+			} else {
+				System.out.println("Transaction Added");
+				return true;
+			}
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			System.err.println(e.getMessage());
+			return false;
+		}
+	}
+
+	public List<Transaction> getTransactionHistory(long accountNum) {
+		String sql = "SELECT * FROM transactions WHERE account_num=?";
+		List<Transaction> transactions = new ArrayList<>();
+
+		return transactions;
 	}
 }

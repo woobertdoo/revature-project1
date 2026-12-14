@@ -2,7 +2,7 @@ package com.banking.model;
 
 import java.util.Objects;
 
-import com.banking.utility.AccountNumberGenerator;
+import com.banking.utility.NumberGenerator;
 
 public class Customer {
 	private String name;
@@ -18,7 +18,7 @@ public class Customer {
 		this.name = name;
 		this.email = email;
 		this.phoneNumber = phoneNumber;
-		this.id = AccountNumberGenerator.generateCustomerId();
+		this.id = NumberGenerator.generateCustomerId();
 		System.out.println("Customer made with id " + this.id);
 	}
 
