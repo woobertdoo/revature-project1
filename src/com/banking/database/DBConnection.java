@@ -238,10 +238,9 @@ public class DBConnection {
 	}
 
 	public void transferBetweenAccounts(Account sendingAccount, Account receivingAccount, double transferAmount) {
-		Connection conn = getConnection();
 		double senderNewBalance = sendingAccount.getBalance() - transferAmount;
 		double receiverNewBalance = receivingAccount.getBalance() + transferAmount;
-		try {
+		try (Connection conn = getConnection()) {
 			conn.setAutoCommit(false);
 			if (!updateAccountBalance(receivingAccount.getAccountNumber(), receiverNewBalance, conn)) {
 				System.err.println("Error making deposit. No funds have been transferred");
@@ -249,6 +248,7 @@ public class DBConnection {
 				return;
 			}
 			Transaction receiverTrans = new Transaction();
+			System.out.println("Receiver transaction id: " + receiverTrans.getTransactionID());
 			String transactionRef = receiverTrans.getTransactionRef()
 					.toString();
 			receiverTrans.setAccountNum(receivingAccount.getAccountNumber());
@@ -266,13 +266,14 @@ public class DBConnection {
 				return;
 			}
 			if (!updateAccountBalance(sendingAccount.getAccountNumber(), senderNewBalance, conn)) {
-				System.err.println("Error making deposit. No funds have been transferred");
+				System.err.println("Error making withdrawal. No funds have been transferred");
 				conn.rollback();
 				return;
 			}
 			Transaction senderTrans = new Transaction();
+			System.out.println("Sender transaction id: " + senderTrans.getTransactionID());
 			senderTrans.setTransactionRef(transactionRef);
-			senderTrans.setAccountNum(receivingAccount.getAccountNumber());
+			senderTrans.setAccountNum(sendingAccount.getAccountNumber());
 			senderTrans.setTransactionAmount(transferAmount);
 			senderTrans.setTransactionDirection("OUT");
 			senderTrans.setTransactionType("TRANSFER");
@@ -281,7 +282,7 @@ public class DBConnection {
 				conn.rollback();
 				return;
 			}
-			if (!insertTransaction(receiverTrans, conn)) {
+			if (!insertTransaction(senderTrans, conn)) {
 				System.err.println("Error creating transaction. No funds have been transferred.");
 				conn.rollback();
 				return;
@@ -346,8 +347,31 @@ public class DBConnection {
 	}
 
 	public List<Transaction> getTransactionHistory(long accountNum) {
-		String sql = "SELECT * FROM transactions WHERE account_num=?";
+		String sql = "SELECT * FROM transactions WHERE account_number=?";
 		List<Transaction> transactions = new ArrayList<>();
+
+		try (Connection conn = getConnection(); PreparedStatement statement = conn.prepareStatement(sql)) {
+			statement.setLong(1, accountNum);
+
+			try (ResultSet res = statement.executeQuery()) {
+				while (res.next()) {
+					Transaction t = new Transaction();
+					t.setTransactionID(res.getLong("transaction_id"));
+					t.setAccountNum(res.getLong("account_number"));
+					t.setTransactionAmount(res.getDouble("amount"));
+					t.setTransactionDirection(res.getString("transaction_direction"));
+					t.setTransactionDate(
+							res.getTimestamp("transaction_time")
+									.toLocalDateTime());
+					t.setTransactionType(res.getString("transaction_type"));
+					t.setTransactionRef(res.getString("transaction_ref"));
+					transactions.add(t);
+				}
+			}
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 
 		return transactions;
 	}

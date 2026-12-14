@@ -1,5 +1,6 @@
 package com.banking.operations;
 
+import java.util.List;
 import java.util.Scanner;
 
 import com.banking.BankOperations;
@@ -11,6 +12,7 @@ import com.banking.model.Account;
 import com.banking.model.CheckingAccount;
 import com.banking.model.Customer;
 import com.banking.model.SavingsAccount;
+import com.banking.model.Transaction;
 import com.banking.utility.InputUtility;
 
 public class BankingOperations implements BankOperations {
@@ -135,23 +137,34 @@ public class BankingOperations implements BankOperations {
 	}
 
 	@Override
-	public double[] transfer(long senderAccountNum, long receiverAccountNum, double amt)
-			throws InvalidAccountException, InsufficientBalanceException {
+	public void transfer(long senderAccountNum, long receiverAccountNum, double amt)
+			throws InsufficientBalanceException {
 
-		Account senderAccount = dbc.getAccountFromNum(senderAccountNum);
-
-		if (senderAccount == null) {
-			throw new InvalidAccountException("Account " + senderAccountNum + " could not be found");
+		try {
+			Account senderAccount = dbc.getAccountFromNum(senderAccountNum);
+			if (senderAccount.getBalance() < amt)
+				throw new InsufficientBalanceException("Not enough funds to transfer");
+			Account receiverAccount = dbc.getAccountFromNum(receiverAccountNum);
+			dbc.transferBetweenAccounts(senderAccount, receiverAccount, amt);
+		} catch (InvalidAccountException e) {
+			// TODO Auto-generated catch block
+			System.err.println(e.getMessage());
 		}
 
-		if (senderAccount.getBalance() < amt) {
-			throw new InsufficientBalanceException("Account has insufficient funds");
-		}
+	}
 
-		double[] endBalances = {
-				0,
-				0 };
-		return endBalances;
+	@Override
+	public void getTransactionHistory(long accountNum) {
+		List<Transaction> transactions = dbc.getTransactionHistory(accountNum);
+		if (transactions.size() == 0) {
+			System.out.println("No transaction history for account " + accountNum);
+			return;
+		}
+		System.out.println(
+				"| Transaction ID | Transaction Account | Transaction Amount |  Transaction Time  | Transaction Type | Transaction Direction | Transaction Reference\t\t   |");
+		for (Transaction t : transactions) {
+			System.out.println(t);
+		}
 	}
 
 	public void exit() {

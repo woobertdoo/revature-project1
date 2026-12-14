@@ -1,6 +1,7 @@
 package com.banking.model;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
 import com.banking.utility.NumberGenerator;
@@ -82,10 +83,17 @@ public class Transaction {
 
 	@Override
 	public String toString() {
-		return "Transaction [transactionType=" + transactionType + ", transactionDirection=" + transactionDirection
-				+ ", transactionID=" + transactionID + ", transactionRef=" + transactionRef + ", accountNum="
-				+ accountNum + ", transactionAmount=" + transactionAmount + ", transactionTime=" + transactionTime
-				+ "]";
+		String timestampFormat = "yyyy-MM-dd hh:mma";
+		String formattedDate = this.transactionTime.format(DateTimeFormatter.ofPattern(timestampFormat));
+		return String.format(
+				"| %-14d | %-19d | %-18.2f | %-18s | %-16s | %-21s | %-36s |",
+				this.transactionID,
+				this.accountNum,
+				this.transactionAmount,
+				formattedDate,
+				this.transactionType,
+				this.transactionDirection,
+				this.transactionRef.toString());
 	}
 
 }

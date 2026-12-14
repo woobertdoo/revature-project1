@@ -15,5 +15,7 @@ public interface BankOperations {
 
 	public void deposit(long accountNum, double amt) throws InvalidAccountException;
 
-	public double[] transfer(long senderAccountNum, long receiverAccountNum, double amt) throws InvalidAccountException;
+	public void transfer(long senderAccountNum, long receiverAccountNum, double amt) throws InvalidAccountException;
+
+	public void getTransactionHistory(long accountNum);
 }

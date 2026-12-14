@@ -60,6 +60,22 @@ public class Main {
 			case 7: // TRANSFER
 				System.out.println("Enter sending account number: ");
 				long sendingAccount = InputUtility.getAccountOrCustomerNumber();
+				System.out.println("Enter receiving account number: ");
+				long receivingAccount = InputUtility.getAccountOrCustomerNumber();
+				if (sendingAccount == receivingAccount) {
+					System.err.println(
+							"You are trying to send money to the same account. Please double check your account numbers");
+					InputUtility.waitForLine();
+					break;
+				}
+				System.out.println("Enter amount to transfer: $");
+				double transferAmount = InputUtility.getAmount();
+				bo.transfer(sendingAccount, receivingAccount, transferAmount);
+				break;
+			case 8: // TRANSACTION HISTORY
+				System.out.println("Enter account number: ");
+				account = InputUtility.getAccountOrCustomerNumber();
+				bo.getTransactionHistory(account);
 				break;
 			case 9:
 				System.out.println("Thank you for using our services.");
