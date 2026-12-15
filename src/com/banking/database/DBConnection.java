@@ -19,31 +19,30 @@ import com.banking.model.Transaction;
 import com.banking.utility.NumberGenerator;
 
 public class DBConnection {
+	private final ConnectionProvider connectionProvider;
+	private static final String dbUrl = "jdbc:mysql://localhost:3306/banking_database?useSSL=false";
+	private static final String dbUsername = "woobertdoo";
+	private static final String dbPass = "W0byeWoob!";
+
+	DBConnection(ConnectionProvider connectionProvider) {
+		this.connectionProvider = connectionProvider;
+	}
 
 	public DBConnection() {
-		this.setStartingKeys();
+		this(() -> DriverManager.getConnection(dbUrl, dbUsername, dbPass));
+		setStartingKeys();
 	}
 
 	public Connection getConnection() {
-		String dbUrl = "jdbc:mysql://localhost:3306/banking_database?useSSL=false";
-		String dbUsername = "woobertdoo";
-		String dbPass = "W0byeWoob!";
 
 		try {
-			Connection conn = DriverManager.getConnection(dbUrl, dbUsername, dbPass);
-
-			if (conn != null) {
-				return conn;
-			} else {
-				System.out.println("Incorrect credentials");
-				return null;
-			}
+			return connectionProvider.getConnection();
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
+			return null;
 		}
 
-		return null;
 	}
 
 	// Get the current highest account number, transaction id, and customer id to
@@ -176,7 +175,7 @@ public class DBConnection {
 		try {
 			conn.setAutoCommit(false);
 			if (!updateAccountBalance(accountNum, newBalance, conn)) {
-				System.err.println("Error making deposit. No funds have been transferred");
+				System.err.println("Error making withdrawl. No funds have been transferred");
 				conn.rollback();
 				return;
 			}
