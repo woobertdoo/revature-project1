@@ -7,13 +7,13 @@ public interface BankOperations {
 
 	public void createAccount();
 
-	public void viewCustomerDetails(long customerId) throws InvalidAccountException;
+	public void viewCustomerDetails(long customerId);
 
-	public void viewAccountDetails(long accountNum) throws InvalidAccountException;
+	public void viewAccountDetails(long accountNum);
 
-	public void withdraw(long accountNum, double amt) throws InvalidAccountException;
+	public void withdraw(long accountNum, double amt);
 
-	public void deposit(long accountNum, double amt) throws InvalidAccountException;
+	public void deposit(long accountNum, double amt);
 
 	public void transfer(long senderAccountNum, long receiverAccountNum, double amt) throws InvalidAccountException;
 

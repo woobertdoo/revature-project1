@@ -1,0 +1,5 @@
+resources/.env
+diagram.txt
+app.log
+src/banking.zip
+target/classes/.env

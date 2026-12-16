@@ -13,6 +13,7 @@ import com.banking.model.CheckingAccount;
 import com.banking.model.Customer;
 import com.banking.model.SavingsAccount;
 import com.banking.model.Transaction;
+import com.banking.utility.BankingLogger;
 import com.banking.utility.InputUtility;
 
 public class BankingOperations implements BankOperations {
@@ -28,16 +29,27 @@ public class BankingOperations implements BankOperations {
 		String name = sc.nextLine();
 		System.out.println("---------------------------------------");
 		System.out.println("Please enter your email:");
-		String email = sc.nextLine();
+		String email = InputUtility.getEmail();
+		while (email == null) {
+			System.err.println("Invalid Email");
+			System.out.println("Please enter your email:");
+			email = InputUtility.getEmail();
+		}
 		System.out.println("---------------------------------------");
 		System.out.println("Please enter your phone number:");
 		String phone = sc.nextLine();
+		while (phone == null) {
+			System.err.println("Invalid Phone Number");
+			System.out.println("Please enter your phone number:");
+			phone = InputUtility.getEmail();
+		}
 
 		Customer cust = new Customer(name, email, phone);
 
 		dbc.insertCustomer(cust);
 
 		System.out.println("Customer created.");
+		BankingLogger.LOGGER.info("Customer " + cust.getId() + " Created");
 	}
 
 	@Override
@@ -75,6 +87,8 @@ public class BankingOperations implements BankOperations {
 		}
 
 		dbc.insertAccount(acct);
+		BankingLogger.LOGGER
+				.info("Account " + acct.getAccountNumber() + " of type " + acct.getAccountType() + " created");
 	}
 
 	@Override
@@ -113,12 +127,19 @@ public class BankingOperations implements BankOperations {
 		try {
 			Account targetAccount = dbc.getAccountFromNum(accountNum);
 			double pendingBalance = targetAccount.getBalance() - amt;
-			dbc.withdrawFromAccount(accountNum, pendingBalance, amt);
 			targetAccount.withdraw(amt);
+			dbc.withdrawFromAccount(accountNum, pendingBalance, amt);
 		} catch (InvalidAmountException e) {
 			System.err.println(e.getMessage());
 		} catch (InvalidAccountException e) {
 			System.err.println(e.getMessage());
+		} catch (InsufficientBalanceException e) {
+			System.err.println(e.getMessage());
+			BankingLogger.LOGGER.warn(
+					String.format(
+							"Account %d attempted to withdraw $%.2f, but did not have sufficient funds",
+							accountNum,
+							amt));
 		}
 	}
 

@@ -16,13 +16,20 @@ import com.banking.exception.InvalidAccountException;
 import com.banking.model.Account;
 import com.banking.model.Customer;
 import com.banking.model.Transaction;
+import com.banking.utility.BankingLogger;
 import com.banking.utility.NumberGenerator;
 
+import io.github.cdimascio.dotenv.Dotenv;
+
 public class DBConnection {
+	private static Dotenv dotenv = Dotenv.configure()
+			.directory("./resources")
+			.load();
+
 	private final ConnectionProvider connectionProvider;
 	private static final String dbUrl = "jdbc:mysql://localhost:3306/banking_database?useSSL=false";
-	private static final String dbUsername = "woobertdoo";
-	private static final String dbPass = "W0byeWoob!";
+	private static final String dbUsername = dotenv.get("BANKING_DB_USERNAME");
+	private static final String dbPass = dotenv.get("BANKING_DB_PASSWORD");
 
 	DBConnection(ConnectionProvider connectionProvider) {
 		this.connectionProvider = connectionProvider;
@@ -39,6 +46,7 @@ public class DBConnection {
 			return connectionProvider.getConnection();
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
+			BankingLogger.LOGGER.error(e.getMessage());
 			e.printStackTrace();
 			return null;
 		}
@@ -69,6 +77,7 @@ public class DBConnection {
 			}
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
+			BankingLogger.LOGGER.error(e.getMessage());
 			e.printStackTrace();
 		}
 	}
@@ -90,6 +99,7 @@ public class DBConnection {
 			}
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
+			BankingLogger.LOGGER.error(e.getMessage());
 			e.printStackTrace();
 		}
 	}
@@ -111,6 +121,7 @@ public class DBConnection {
 				System.out.println("Created Account Number " + account.getAccountNumber());
 			}
 		} catch (SQLException e) {
+			BankingLogger.LOGGER.error(e.getMessage());
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
@@ -141,6 +152,7 @@ public class DBConnection {
 			}
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
+			BankingLogger.LOGGER.error(e.getMessage());
 			e.printStackTrace();
 		}
 		return null;
@@ -164,6 +176,7 @@ public class DBConnection {
 			}
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
+			BankingLogger.LOGGER.error(e.getMessage());
 			e.printStackTrace();
 		}
 
@@ -197,8 +210,15 @@ public class DBConnection {
 			conn.commit();
 			System.out.println(
 					String.format("Withdrawl completed. $%.2f withdrawn. New balance: $%.2f", withdrawAmt, newBalance));
+			BankingLogger.LOGGER.info(
+					String.format(
+							"Account %d withdrew $%.2f. New balance: $%.2f",
+							accountNum,
+							withdrawAmt,
+							newBalance));
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
+			BankingLogger.LOGGER.error(e.getMessage());
 			System.err.println(e.getMessage());
 		}
 	}
@@ -230,8 +250,15 @@ public class DBConnection {
 			conn.commit();
 			System.out.println(
 					String.format("Deposit completed. $%.2f deposited. New balance: $%.2f", depositAmt, newBalance));
+			BankingLogger.LOGGER.info(
+					String.format(
+							"Account %d deposited $%.2f. New balance: $%.2f",
+							accountNum,
+							depositAmt,
+							newBalance));
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
+			BankingLogger.LOGGER.error(e.getMessage());
 			System.err.println(e.getMessage());
 		}
 	}
@@ -286,9 +313,16 @@ public class DBConnection {
 				conn.rollback();
 				return;
 			}
+			BankingLogger.LOGGER.info(
+					String.format(
+							"Account %d sent $%.2f to account %d",
+							sendingAccount.getAccountNumber(),
+							transferAmount,
+							receivingAccount.getAccountNumber()));
 			conn.commit();
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
+			BankingLogger.LOGGER.error(e.getMessage());
 			System.err.println(e.getMessage());
 		}
 	}
@@ -311,6 +345,7 @@ public class DBConnection {
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
 			System.err.println(e.getMessage());
+			BankingLogger.LOGGER.error(e.getMessage());
 			return false;
 		}
 	}
@@ -341,6 +376,7 @@ public class DBConnection {
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
 			System.err.println(e.getMessage());
+			BankingLogger.LOGGER.error(e.getMessage());
 			return false;
 		}
 	}
@@ -369,6 +405,7 @@ public class DBConnection {
 			}
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
+			BankingLogger.LOGGER.error(e.getMessage());
 			e.printStackTrace();
 		}
 

@@ -8,10 +8,17 @@ import com.banking.model.Customer;
 import com.banking.operations.BankingOperations;
 import com.banking.utility.InputUtility;
 
+/**
+ * @startuml class Account { {field} balance {method} withdraw } Main ->Account:
+ *           Hello
+ * @enduml
+ **/
+
 public class Main {
 	public static List<Customer> customers = new ArrayList<Customer>();
 
 	public static void main(String[] args) {
+		System.out.println(System.getenv("SHELL"));
 		DBConnection dbc = new DBConnection();
 		if (dbc.getConnection() != null) {
 			System.out.println("Connection successful");
