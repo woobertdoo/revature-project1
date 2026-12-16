@@ -71,6 +71,8 @@ public class Account {
 	public void deposit(double amount) throws InvalidAmountException {
 		if (amount <= 0) {
 			throw new InvalidAmountException("Error: Deposit amount must be more than $0.00");
+		} else if (!Double.isFinite(amount)) {
+			throw new InvalidAmountException("Error: Deposit amount must be a finite number");
 		}
 
 		balance += amount;
@@ -79,6 +81,8 @@ public class Account {
 	public void withdraw(double amount) throws InvalidAmountException, InsufficientBalanceException {
 		if (amount <= 0) {
 			throw new InvalidAmountException("Error: Withdrawl amount must be more than $0.00");
+		} else if (!Double.isFinite(amount)) {
+			throw new InvalidAmountException("Error: Withdrawl amount must be a finite number");
 		} else if (amount > balance) {
 			throw new InsufficientBalanceException("Error: Insufficient funds for this transaction");
 		}
