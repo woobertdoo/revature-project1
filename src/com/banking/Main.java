@@ -53,16 +53,18 @@ public class Main {
 				long account = InputUtility.getAccountOrCustomerNumber();
 				System.out.println("Enter amount to deposit: ");
 				double amount = InputUtility.getAmount();
-				System.out.println("Account: " + account + " | Amount: $" + amount);
+				System.out.println("Account: " + account + " | Amount: $" + String.format("%.2f", amount));
 				bo.deposit(account, amount);
+				InputUtility.waitForLine();
 				break;
 			case 6: // WITHDRAWL
 				System.out.println("Enter account number: ");
 				account = InputUtility.getAccountOrCustomerNumber();
 				System.out.println("Enter amount to withdraw: ");
 				amount = InputUtility.getAmount();
-				System.out.println("Account: " + account + " | Amount: $" + amount);
+				System.out.println("Account: " + account + " | Amount: $" + String.format("%.2f", amount));
 				bo.withdraw(account, amount);
+				InputUtility.waitForLine();
 				break;
 			case 7: // TRANSFER
 				System.out.println("Enter sending account number: ");

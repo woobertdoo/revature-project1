@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 public class InputUtility {
 	private static Pattern emailPattern = Pattern
 			.compile("^[a-zA-Z0-9].[a-zA-Z0-9\\._%\\+\\-]{0,63}@[a-zA-Z0-9\\.\\-]+\\.[a-zA-Z]{2,30}$");
-	private static Pattern phonePattern = Pattern.compile("/^[0-9]{10}$/gm");
+	private static Pattern phonePattern = Pattern.compile("^[0-9]{10}$");
 	private static Scanner sc = new Scanner(System.in);
 
 	public static int getMenuChoice() {
@@ -23,7 +23,6 @@ public class InputUtility {
 	public static String getEmail() {
 		String email = sc.next();
 		email = email.trim();
-		System.out.println(email);
 		if (emailPattern.matcher(email)
 				.find()) {
 			return email;

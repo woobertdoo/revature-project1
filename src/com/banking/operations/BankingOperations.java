@@ -37,18 +37,18 @@ public class BankingOperations implements BankOperations {
 		}
 		System.out.println("---------------------------------------");
 		System.out.println("Please enter your phone number:");
-		String phone = sc.nextLine();
+		String phone = InputUtility.getPhone();
 		while (phone == null) {
 			System.err.println("Invalid Phone Number");
 			System.out.println("Please enter your phone number:");
-			phone = InputUtility.getEmail();
+			phone = InputUtility.getPhone();
 		}
 
 		Customer cust = new Customer(name, email, phone);
 
 		dbc.insertCustomer(cust);
 
-		System.out.println("Customer created.");
+		System.out.println("\u001B[94mCustomer created.\u001B[0m");
 		BankingLogger.LOGGER.info("Customer " + cust.getId() + " Created");
 	}
 
@@ -72,7 +72,7 @@ public class BankingOperations implements BankOperations {
 		int accountType = sc.nextInt();
 		sc.nextLine();
 		while (accountType != 1 && accountType != 2) {
-			System.out.println("Invalid option");
+			System.err.println("Invalid option");
 			System.out.println("--------------------------------------");
 			System.out.println("Is the account checking (1) or savings (2):");
 			accountType = sc.nextInt();
@@ -100,7 +100,7 @@ public class BankingOperations implements BankOperations {
 				System.err.println("Error: Customer not found");
 				return;
 			}
-			System.out.println(cust);
+			System.out.println("\u001B[94m" + cust + "\u001B[0m");
 		} catch (InvalidAccountException e) {
 			System.err.println(e.getMessage());
 		}
@@ -115,7 +115,7 @@ public class BankingOperations implements BankOperations {
 				System.err.println("Error: Account not found");
 				return;
 			}
-			System.out.println(acc);
+			System.out.println("\u001B[94m" + acc + "\u001B[0m");
 		} catch (InvalidAccountException e) {
 			System.err.println(e.getMessage());
 			return;
@@ -129,6 +129,7 @@ public class BankingOperations implements BankOperations {
 			double pendingBalance = targetAccount.getBalance() - amt;
 			targetAccount.withdraw(amt);
 			dbc.withdrawFromAccount(accountNum, pendingBalance, amt);
+			System.out.println("\u001B[94mNew Balance: " + pendingBalance + "\u001B[0m");
 		} catch (InvalidAmountException e) {
 			System.err.println(e.getMessage());
 		} catch (InvalidAccountException e) {
@@ -150,6 +151,7 @@ public class BankingOperations implements BankOperations {
 			double pendingBalance = targetAccount.getBalance() + amt;
 			dbc.depositIntoAccount(accountNum, pendingBalance, amt);
 			targetAccount.deposit(amt);
+			System.out.println("\u001B[94mNew Balance: " + pendingBalance + "\u001B[0m");
 		} catch (InvalidAmountException e) {
 			System.err.println(e.getMessage());
 		} catch (InvalidAccountException e) {
@@ -182,7 +184,7 @@ public class BankingOperations implements BankOperations {
 			return;
 		}
 		System.out.println(
-				"| Transaction ID | Transaction Account | Transaction Amount |  Transaction Time  | Transaction Type | Transaction Direction | Transaction Reference\t\t   |");
+				"\u001B[94m| Transaction ID | Transaction Account | Transaction Amount |  Transaction Time  | Transaction Type | Transaction Direction | Transaction Reference\t\t   |\u001B[0m");
 		for (Transaction t : transactions) {
 			System.out.println(t);
 		}

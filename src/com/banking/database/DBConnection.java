@@ -144,7 +144,6 @@ public class DBConnection {
 					acc.setCreatedDate(
 							res.getDate("created_date")
 									.toLocalDate());
-					System.out.println(accType);
 					return acc;
 				} else {
 					throw new InvalidAccountException("Error: Could not find account number " + accountNum);

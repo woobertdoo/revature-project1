@@ -86,7 +86,7 @@ public class Transaction {
 		String timestampFormat = "yyyy-MM-dd hh:mma";
 		String formattedDate = this.transactionTime.format(DateTimeFormatter.ofPattern(timestampFormat));
 		return String.format(
-				"| %-14d | %-19d | %-18.2f | %-18s | %-16s | %-21s | %-36s |",
+				"\u001B[94m| %-14d | %-19d | %-18.2f | %-18s | %-16s | %-21s | %-36s |\u001B[0m",
 				this.transactionID,
 				this.accountNum,
 				this.transactionAmount,
